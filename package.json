@@ -1,0 +1,20 @@
+{
+  "name": "agentwatch",
+  "version": "1.0.0",
+  "description": "**Hackathon:** Binance Agent ID Hackathon. **Deadline:** 9 Dec 2026, 16:00 WIB. **Target:** Innovation Award (Agent ID depth 30%, practicality 25%, completion 25%, innovation 20%). **Status:** Day 1 done (3 Dec 2026). Contract draft v0.1, untested.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^18.0.10",
+    "hardhat": "^2.30.0"
+  }
+}

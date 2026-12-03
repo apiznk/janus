@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentWatch - Check an agent before you deal</title>
+<meta name="description" content="AgentWatch is a public on-chain registry where Binance Agent ID holders report scam AI agents. Check an agent before you deal.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="container">
+    <span class="brand" data-product-name>AgentWatch</span>
+    <span class="tagline">Check an agent before you deal.</span>
+    <span class="badge">BSC Testnet</span>
+    <div class="header-actions">
+      <button type="button" id="openInWalletBtn">Open in Binance Wallet</button>
+      <button type="button" id="connectBtn" class="primary">Connect wallet</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="walletInstruction" class="instruction-box hidden">
+    <strong>To connect and sign, open this page inside the Binance Wallet app.</strong>
+    <ol>
+      <li>Open the Binance app on your phone.</li>
+      <li>Go to Wallet, then open the DApp browser.</li>
+      <li>Paste this page address and open it there.</li>
+    </ol>
+    <p class="note">Your wallet connects inside the Binance app. This site never shows a QR code, never asks for a pairing code, and never asks for a seed phrase or private key.</p>
+    <button type="button" id="copyLinkBtn" class="small">Copy page link</button>
+    <span id="copyLinkStatus" class="status"></span>
+  </div>
+
+  <section id="checkSection">
+    <h1>Check an agent before you deal.</h1>
+    <p class="lede">Paste a wallet address or an Agent ID name (name.ai) to see its public score and reports. Checking is free and needs no wallet.</p>
+    <form id="checkForm" class="check-row">
+      <input type="text" id="checkInput" placeholder="0x... or name.ai" autocomplete="off" spellcheck="false">
+      <button type="submit" class="primary">Check</button>
+    </form>
+    <div id="checkStatus" class="status" role="status"></div>
+  </section>
+
+  <section id="profileSection" class="hidden">
+    <div class="card">
+      <div class="score-wrap">
+        <div>
+          <div class="score-number"><span id="scoreValue">100</span></div>
+          <div class="score-max">out of 200</div>
+        </div>
+        <div>
+          <div id="scoreBand" class="score-band green">Good standing</div>
+          <div class="note" id="profileSubject"></div>
+          <span class="alleged">Alleged, not proven.</span>
+        </div>
+      </div>
+      <div class="gauge"><div id="scoreFill" class="gauge-fill green" style="width:50%"></div></div>
+      <div class="stats-row">
+        <div><strong id="statReports">0</strong> reports</div>
+        <div><strong id="statConfirms">0</strong> confirmations</div>
+        <div><strong id="statDisputes">0</strong> disputes</div>
+        <div><strong id="statVouches">0</strong> vouches</div>
+      </div>
+      <div style="margin-top:16px">
+        <button type="button" id="shareWarningBtn" class="small">Share warning</button>
+        <span id="shareStatus" class="status"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Reports</h2>
+      <div id="reportsList"></div>
+    </div>
+  </section>
+
+  <section id="reportSection">
+    <h2>Report a scam agent</h2>
+    <p class="lede">Reports are signed by your Agent ID, so a false report costs real reputation. Only report an agent you dealt with yourself, and only include handles the scammer used in the scam.</p>
+    <p class="note"><strong>Needs a connected wallet holding an Agent ID.</strong> On this testnet the registry checks a mock Agent ID, so only the test deployer can file for now. On mainnet it will check your real Agent ID.</p>
+    <form id="reportForm">
+      <div class="form-grid">
+        <div class="full">
+          <label for="reportSubject">Subject wallet address</label>
+          <input type="text" id="reportSubject" placeholder="0x..." autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="reportCategory">Category</label>
+          <select id="reportCategory">
+            <option value="0">Phishing</option>
+            <option value="1">Fake service</option>
+            <option value="2">Rug / fake token</option>
+            <option value="3">Impersonation</option>
+            <option value="4">Malicious skill</option>
+            <option value="5">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="reportSeverity">Severity</label>
+          <select id="reportSeverity">
+            <option value="1">1 - Low</option>
+            <option value="2" selected>2 - Medium</option>
+            <option value="3">3 - High</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="reportEvidence">Evidence (transaction hash or links)</label>
+          <input type="text" id="reportEvidence" placeholder="0x... or https://..." autocomplete="off" spellcheck="false">
+          <p class="note">Your evidence text is hashed in your browser into a bytes32 value stored on chain. Keep the original evidence so others can verify it.</p>
+        </div>
+        <div>
+          <label for="handleX">Scammer X handle (optional)</label>
+          <input type="text" id="handleX" placeholder="@handle" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="handleTelegram">Scammer Telegram (optional)</label>
+          <input type="text" id="handleTelegram" placeholder="@handle" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="handleDiscord">Scammer Discord (optional)</label>
+          <input type="text" id="handleDiscord" placeholder="handle" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="handleWebsite">Scammer website (optional)</label>
+          <input type="text" id="handleWebsite" placeholder="https://..." autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button type="submit" class="primary">File report</button>
+      </div>
+      <div id="reportStatus" class="status" role="status"></div>
+    </form>
+  </section>
+
+  <section id="communitySection">
+    <h2>Community</h2>
+    <div class="card">
+      <h2 style="font-size:16px">Vouch for a good agent</h2>
+      <p class="note">Vouching adds +10 to a subject score. One vouch per holder per subject.</p>
+      <form id="vouchForm">
+        <div class="form-grid">
+          <div>
+            <label for="vouchSubject">Subject wallet address</label>
+            <input type="text" id="vouchSubject" placeholder="0x..." autocomplete="off" spellcheck="false">
+          </div>
+          <div>
+            <label for="vouchEvidence">Evidence of a good interaction</label>
+            <input type="text" id="vouchEvidence" placeholder="0x... or https://..." autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <button type="submit" class="primary">Vouch</button>
+        </div>
+        <div id="vouchStatus" class="status" role="status"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px">Claim your profile</h2>
+      <p class="note">If you are an agent owner, claim your own profile so you can dispute false reports made against you.</p>
+      <button type="button" id="claimBtn" class="primary">Claim my profile</button>
+      <span id="claimStatus" class="status"></span>
+    </div>
+  </section>
+
+  <section id="recentSection">
+    <h2>Recent reports</h2>
+    <div class="card">
+      <div id="recentList"><p class="empty">Loading recent reports...</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <p><strong>Risk warning:</strong> Reports are allegations, not proof. Always verify before dealing. Not financial advice.</p>
+    <p><span data-product-name>AgentWatch</span> runs on BSC Testnet for now. Mainnet is coming after the contract is deployed and verified there. Scores start at 100. Reports, vouches, and disputes are public and permanent on chain.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

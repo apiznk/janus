@@ -1,0 +1,10 @@
+{
+  "network": "bsctestnet",
+  "chainId": 97,
+  "mockAgentId": "0x2d55409754a325724a5f3c118F2A11D1C237308D",
+  "mockAgentIdTx": "0x4d7eeec4d59eea29797ea59ea258d75babca432df098c99904f2d6e0f5f2d373",
+  "registry": "0x7d8145e34c67e0786CF657cc7574C27c67059f28",
+  "registryTx": "0x6f243c2c2e84e4beb1fb8dc060bbdf74eb0aa697d694dea4196e993ab972055d",
+  "deployer": "0xf7074822a6A63bCA70Dca1DA3064E85ec50BeEF0",
+  "deployedAt": "2026-12-03T07:35:21.915Z"
+}
