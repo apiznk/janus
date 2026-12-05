@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janus - Deploy to BSC mainnet</title>
+<meta name="description" content="Deploy the Janus registry contract to BNB Smart Chain mainnet from your own wallet.">
+<link rel="stylesheet" href="style.css">
+<style>
+  .detail-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .detail-table th, .detail-table td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .detail-table th { width: 180px; color: var(--muted); font-weight: 600; padding-right: 16px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .status-box { margin-top: 16px; }
+  .status { font-size: 15px; }
+  .status.error { color: var(--red); }
+  .status.ok { color: var(--green); }
+  .button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .result { display: none; }
+  .result.show { display: block; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="container">
+    <span class="brand">Janus</span>
+    <span class="tagline">Deploy to BSC mainnet.</span>
+    <span class="badge">BSC Mainnet</span>
+  </div>
+</header>
+
+<main class="container">
+  <h1>Deploy JanusRegistry to mainnet.</h1>
+  <p class="lede">This page sends one deployment transaction from <strong>your own wallet</strong>. You review the fee in your wallet and sign it there. The contract is deployed from your address, and that deployer address is public on BscScan.</p>
+
+  <section class="card">
+    <h2>What will be deployed</h2>
+    <table class="detail-table">
+      <tr><th>Contract</th><td><strong>JanusRegistry</strong> — the Janus reputation and scam registry (MIT, no funds held, no owner powers, no upgradeability)</td></tr>
+      <tr><th>Chain</th><td>BNB Smart Chain mainnet (chain ID 56)</td></tr>
+      <tr><th>Constructor argument</th><td><span class="mono">0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F</span><br><span class="note">The SPACE ID Agent ID registry on BSC mainnet. Every write to JanusRegistry checks that the caller holds an Agent ID there.</span></td></tr>
+      <tr><th>Creation bytecode</th><td><span class="mono">__BYTECODE_BYTES__ bytes</span> (solc 0.8.24, optimizer off, EVM Paris)</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>What it costs</h2>
+    <p>Deploying costs a small amount of BNB for gas. The testnet deployment of the same contract used <strong>3,091,247 gas</strong>. Your wallet shows the exact fee in BNB before you sign, and you can reject it there if it looks wrong. Nothing else is charged: the contract has no payable functions and never holds funds.</p>
+    <p class="note">After the deploy, the contract source still needs to be verified on BscScan (EVM Version Paris, optimizer off, compiler 0.8.24), and the deployed address needs to be set in <span class="mono">frontend/config.js</span> before the main site can use it.</p>
+  </section>
+
+  <section class="card">
+    <h2>Deploy</h2>
+    <div id="noWalletBox" style="display:none">
+      <p><strong>No wallet found in this browser.</strong></p>
+      <p>Open this page inside the Binance Wallet app: open the Binance app, go to Wallet, open the DApp browser, and paste this page address there.</p>
+      <p class="note">This page never shows a QR code, never asks for a pairing code, and never asks for a seed phrase or private key. Your wallet stays in your app.</p>
+    </div>
+    <div id="walletBox" style="display:none">
+      <p id="walletStatus" class="note">Wallet not connected yet.</p>
+      <div class="button-row">
+        <button type="button" id="connectBtn" class="primary">Connect wallet</button>
+        <button type="button" id="switchBtn" disabled>Switch to BSC Mainnet</button>
+        <button type="button" id="deployBtn" class="primary" disabled>Deploy JanusRegistry</button>
+      </div>
+      <p id="deployStatus" class="status status-box"></p>
+    </div>
+    <div id="resultBox" class="card muted-bg result">
+      <h2>Deployed</h2>
+      <table class="detail-table">
+        <tr><th>Transaction</th><td><a id="txLink" href="#" target="_blank" rel="noopener"><span id="txHash" class="mono"></span></a></td></tr>
+        <tr><th>Contract address</th><td><a id="addressLink" href="#" target="_blank" rel="noopener"><span id="contractAddress" class="mono"></span></a></td></tr>
+      </table>
+      <p class="note">Save this address. Next steps: verify the source on BscScan (EVM Version Paris, optimizer off, solc 0.8.24), then set it as the mainnet registry in <span class="mono">frontend/config.js</span> and redeploy the site.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="note"><strong>Before you sign, check the wallet prompt:</strong> it must show a contract deployment to BSC mainnet from your address, with the fee in BNB. If anything else appears, reject it. Janus never asks you to approve a token spend, and this deployment moves no tokens.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var AGENT_ID_REGISTRY = "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F";
+  var BSC_MAINNET_CHAIN_ID = 56;
+  var ABI = __JANUS_ABI_JSON__;
+  var BYTECODE = "__JANUS_BYTECODE__";
+
+  var noWalletBox = document.getElementById("noWalletBox");
+  var walletBox = document.getElementById("walletBox");
+  var walletStatus = document.getElementById("walletStatus");
+  var connectBtn = document.getElementById("connectBtn");
+  var switchBtn = document.getElementById("switchBtn");
+  var deployBtn = document.getElementById("deployBtn");
+  var deployStatus = document.getElementById("deployStatus");
+  var resultBox = document.getElementById("resultBox");
+
+  function setStatus(text, kind) {
+    deployStatus.textContent = text;
+    deployStatus.className = "status status-box" + (kind ? " " + kind : "");
+  }
+
+  function shortAddress(addr) {
+    return addr.slice(0, 6) + "..." + addr.slice(-4);
+  }
+
+  var provider = null;
+  var signerAddress = null;
+  var chainId = null;
+
+  async function refreshState() {
+    if (!window.ethereum) return;
+    try {
+      var accounts = await window.ethereum.request({ method: "eth_accounts" });
+      var hexChain = await window.ethereum.request({ method: "eth_chainId" });
+      chainId = parseInt(hexChain, 16);
+      signerAddress = accounts.length > 0 ? accounts[0] : null;
+      if (signerAddress) {
+        walletStatus.textContent = "Connected: " + shortAddress(signerAddress) +
+          " (" + signerAddress + ") on chain " + chainId +
+          (chainId === BSC_MAINNET_CHAIN_ID ? " (BSC Mainnet)" : " (not BSC Mainnet)");
+      } else {
+        walletStatus.textContent = "Wallet found, not connected yet.";
+      }
+      switchBtn.disabled = !(chainId !== BSC_MAINNET_CHAIN_ID);
+      deployBtn.disabled = !(signerAddress && chainId === BSC_MAINNET_CHAIN_ID);
+      if (signerAddress && chainId !== BSC_MAINNET_CHAIN_ID) {
+        setStatus("You are on chain " + chainId + ". Switch to BSC Mainnet (56) to deploy.");
+      }
+    } catch (err) {
+      setStatus("Could not read the wallet state: " + (err && err.message ? err.message : err), "error");
+    }
+  }
+
+  async function connect() {
+    setStatus("Waiting for your wallet approval to connect...");
+    try {
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      await refreshState();
+      setStatus(signerAddress ? "Connected." : "No account selected.", signerAddress ? "ok" : "error");
+    } catch (err) {
+      setStatus("Connection rejected or failed: " + (err && err.message ? err.message : err), "error");
+    }
+  }
+
+  async function switchChain() {
+    setStatus("Asking your wallet to switch to BSC Mainnet...");
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0x38" }]
+      });
+      await refreshState();
+      setStatus("On BSC Mainnet.", "ok");
+    } catch (err) {
+      if (err && err.code === 4902) {
+        try {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: "0x38",
+              chainName: "BNB Smart Chain",
+              nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+              rpcUrls: ["https://bsc-dataseed.binance.org/"],
+              blockExplorerUrls: ["https://bscscan.com"]
+            }]
+          });
+          await refreshState();
+          setStatus("BSC Mainnet added. On BSC Mainnet.", "ok");
+        } catch (addErr) {
+          setStatus("Could not add BSC Mainnet: " + (addErr && addErr.message ? addErr.message : addErr), "error");
+        }
+      } else {
+        setStatus("Switch rejected or failed: " + (err && err.message ? err.message : err), "error");
+      }
+    }
+  }
+
+  async function deploy() {
+    if (!signerAddress || chainId !== BSC_MAINNET_CHAIN_ID) {
+      setStatus("Connect your wallet on BSC Mainnet first.", "error");
+      return;
+    }
+    deployBtn.disabled = true;
+    setStatus("Sending the deployment transaction. Your wallet will show the fee, review it, then sign.");
+    try {
+      provider = new ethers.BrowserProvider(window.ethereum);
+      var signer = await provider.getSigner();
+      var factory = new ethers.ContractFactory(ABI, BYTECODE, signer);
+      var contract = await factory.deploy(AGENT_ID_REGISTRY);
+      var tx = contract.deploymentTransaction();
+      setStatus("Transaction sent: " + tx.hash + ". Waiting for confirmation...", "ok");
+      await contract.waitForDeployment();
+      var address = await contract.getAddress();
+      document.getElementById("txHash").textContent = tx.hash;
+      document.getElementById("txLink").href = "https://bscscan.com/tx/" + tx.hash;
+      document.getElementById("contractAddress").textContent = address;
+      document.getElementById("addressLink").href = "https://bscscan.com/address/" + address + "#code";
+      resultBox.classList.add("show");
+      setStatus("Deployed. Contract address: " + address, "ok");
+    } catch (err) {
+      setStatus("Deployment failed or was rejected: " + (err && err.message ? err.message : err), "error");
+      deployBtn.disabled = false;
+    }
+  }
+
+  if (!window.ethereum) {
+    noWalletBox.style.display = "block";
+  } else {
+    walletBox.style.display = "block";
+    connectBtn.addEventListener("click", connect);
+    switchBtn.addEventListener("click", switchChain);
+    deployBtn.addEventListener("click", deploy);
+    if (window.ethereum.on) {
+      window.ethereum.on("accountsChanged", refreshState);
+      window.ethereum.on("chainChanged", refreshState);
+    }
+    refreshState();
+  }
+})();
+</script>
+</body>
+</html>

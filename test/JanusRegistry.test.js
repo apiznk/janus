@@ -13,7 +13,7 @@ const HANDLES = {
 };
 const EMPTY_HANDLES = { xHandle: "", telegram: "", discord: "", website: "" };
 
-describe("AgentWatchRegistry", function () {
+describe("JanusRegistry", function () {
   let mockId, registry;
   let deployer, holders, nonHolder, subject, subjectB;
 
@@ -32,7 +32,7 @@ describe("AgentWatchRegistry", function () {
       await mockId.give(h.address);
     }
 
-    const Registry = await ethers.getContractFactory("AgentWatchRegistry");
+    const Registry = await ethers.getContractFactory("JanusRegistry");
     registry = await Registry.deploy(await mockId.getAddress());
     await registry.waitForDeployment();
   });
@@ -55,7 +55,7 @@ describe("AgentWatchRegistry", function () {
     });
 
     it("reverts when constructed with the zero address", async function () {
-      const Registry = await ethers.getContractFactory("AgentWatchRegistry");
+      const Registry = await ethers.getContractFactory("JanusRegistry");
       await expect(Registry.deploy(ethers.ZeroAddress)).to.be.revertedWithCustomError(
         Registry,
         "InvalidSubject"

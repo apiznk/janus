@@ -20,7 +20,7 @@ function hash(text) {
 async function main() {
   const [deployer] = await ethers.getSigners();
   const provider = ethers.provider;
-  const registry = await ethers.getContractAt("AgentWatchRegistry", REGISTRY, deployer);
+  const registry = await ethers.getContractAt("JanusRegistry", REGISTRY, deployer);
   const mock = await ethers.getContractAt("MockAgentID", MOCK_ID, deployer);
 
   const checks = [];

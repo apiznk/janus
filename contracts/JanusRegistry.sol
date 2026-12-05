@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title AgentWatchRegistry
+/// @title JanusRegistry
 /// @notice Reputation + scam registry for AI agents. Every write action requires
 ///         the caller to hold a Binance Agent ID (SPACE ID Agent ID, ERC-721).
 /// @dev v0.2 — Day 2 (4 Dec 2026). Changes vs v0.1 (see docs/day2-report.md):
@@ -22,7 +22,7 @@ interface IAgentID {
     function balanceOf(address account) external view returns (uint256);
 }
 
-contract AgentWatchRegistry {
+contract JanusRegistry {
     IAgentID public immutable agentId;
 
     /// @notice Agent ID registry (SPACE ID Agent ID, ERC-721, non-transferable).

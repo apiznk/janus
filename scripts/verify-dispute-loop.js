@@ -10,7 +10,7 @@ const SUBJECT = "0x0Cc06e23ea6f608865a88aC527C13980fDfd2d4f";
 const REPORTER = "0xf7074822a6A63bCA70Dca1DA3064E85ec50BeEF0";
 
 async function main() {
-  const registry = await ethers.getContractAt("AgentWatchRegistry", REGISTRY);
+  const registry = await ethers.getContractAt("JanusRegistry", REGISTRY);
   const block = await ethers.provider.getBlockNumber();
   console.log("chain block:", block);
 

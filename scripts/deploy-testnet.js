@@ -1,4 +1,4 @@
-// Deploys AgentWatchRegistry to BSC testnet (chain 97) behind a MockAgentID,
+// Deploys JanusRegistry to BSC testnet (chain 97) behind a MockAgentID,
 // because the real SPACE ID Agent ID registry does not exist on testnet.
 // TESTNET ONLY. Uses TESTNET_PRIVATE_KEY from .env (fresh throwaway keypair).
 const hre = require("hardhat");
@@ -21,12 +21,12 @@ async function main() {
   const giveReceipt = await giveTx.wait();
   console.log("Deployer given a mock Agent ID. balanceOf:", await mockId.balanceOf(deployer.address), "| give() gas used:", giveReceipt.gasUsed.toString());
 
-  const Registry = await hre.ethers.getContractFactory("AgentWatchRegistry");
+  const Registry = await hre.ethers.getContractFactory("JanusRegistry");
   const registry = await Registry.deploy(mockAddr);
   await registry.waitForDeployment();
   const registryAddr = await registry.getAddress();
   const regReceipt = await registry.deploymentTransaction().wait();
-  console.log("AgentWatchRegistry deployed:", registryAddr, "| tx:", registry.deploymentTransaction().hash, "| gas used:", regReceipt.gasUsed.toString());
+  console.log("JanusRegistry deployed:", registryAddr, "| tx:", registry.deploymentTransaction().hash, "| gas used:", regReceipt.gasUsed.toString());
   console.log("Registry agentId():", await registry.agentId());
   console.log("Score of deployer (fresh):", await registry.getScore(deployer.address));
 

@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 /// @title MockAgentID
 /// @notice TEST-ONLY stand-in for the SPACE ID Agent ID registry (ERC-721).
-///         Implements only balanceOf, which is all AgentWatchRegistry reads.
+///         Implements only balanceOf, which is all JanusRegistry reads.
 ///         NEVER deploy this on mainnet. On BSC testnet it stands in for the
 ///         real registry, which does not exist at the mainnet address there.
 contract MockAgentID {
