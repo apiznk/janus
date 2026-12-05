@@ -35,9 +35,9 @@ const AGENT_ID_ABI = [
   "function balanceOf(address account) view returns (uint256)",
 ];
 
-const testnetProvider = new ethers.JsonRpcProvider(CONFIG.testnet.rpc);
+const registryProvider = new ethers.JsonRpcProvider(CONFIG.mainnet.rpc);
 const mainnetProvider = new ethers.JsonRpcProvider(CONFIG.mainnetRpc);
-const registryRead = new ethers.Contract(CONFIG.testnet.registry, REGISTRY_ABI, testnetProvider);
+const registryRead = new ethers.Contract(CONFIG.mainnet.registry, REGISTRY_ABI, registryProvider);
 const agentIdMainnet = new ethers.Contract(CONFIG.agentIdRegistry, AGENT_ID_ABI, mainnetProvider);
 
 let browserProvider = null;
@@ -92,15 +92,15 @@ async function connectWallet() {
   const accounts = await browserProvider.send("eth_requestAccounts", []);
   signerAddress = accounts[0];
   const network = await browserProvider.getNetwork();
-  if (network.chainId !== BigInt(CONFIG.testnet.chainId)) {
+  if (network.chainId !== BigInt(CONFIG.mainnet.chainId)) {
     try {
-      await browserProvider.send("wallet_switchEthereumChain", [{ chainId: "0x" + CONFIG.testnet.chainId.toString(16) }]);
+      await browserProvider.send("wallet_switchEthereumChain", [{ chainId: "0x" + CONFIG.mainnet.chainId.toString(16) }]);
     } catch (e) {
-      throw new Error("Please switch your wallet to BSC Testnet (chain 97) and try again.");
+      throw new Error("Please switch your wallet to BSC Mainnet (chain 56) and try again.");
     }
   }
   const signer = await browserProvider.getSigner();
-  registryWrite = new ethers.Contract(CONFIG.testnet.registry, REGISTRY_ABI, signer);
+  registryWrite = new ethers.Contract(CONFIG.mainnet.registry, REGISTRY_ABI, signer);
   $("connectBtn").textContent = shortAddr(signerAddress);
   return signerAddress;
 }
@@ -111,14 +111,14 @@ async function ensureWallet() {
 }
 
 // Every write in the registry is gated on holding an Agent ID. The registry
-// itself tells us which Agent ID contract to check (mock on testnet, real one
-// on mainnet), so this stays correct after the mainnet deploy.
+// itself tells us which Agent ID contract to check (the real SPACE ID Agent ID
+// registry on BSC mainnet), so this stays correct if the registry ever changes.
 async function requireAgentId() {
   const agentIdAddr = await registryRead.agentId();
-  const agentId = new ethers.Contract(agentIdAddr, AGENT_ID_ABI, testnetProvider);
+  const agentId = new ethers.Contract(agentIdAddr, AGENT_ID_ABI, registryProvider);
   const bal = await agentId.balanceOf(signerAddress);
   if (bal === 0n) {
-    throw new Error("Your wallet holds no Agent ID on this registry, so it cannot write. On testnet the registry checks a mock Agent ID.");
+    throw new Error("Your wallet holds no Agent ID on this registry, so it cannot write. The registry checks your real Agent ID on BSC mainnet.");
   }
 }
 
@@ -130,7 +130,7 @@ async function sendWrite(promiseFn, statusEl, successMsg) {
     const tx = await promiseFn();
     setStatus(statusEl, "Transaction sent. Waiting for confirmation...", "");
     await tx.wait();
-    statusEl.innerHTML = esc(successMsg) + ' <a href="https://testnet.bscscan.com/tx/' + tx.hash + '" target="_blank" rel="noopener">View transaction</a>';
+    statusEl.innerHTML = esc(successMsg) + ' <a href="https://bscscan.com/tx/' + tx.hash + '" target="_blank" rel="noopener">View transaction</a>';
     statusEl.className = "status ok";
     return tx;
   } catch (e) {
@@ -316,7 +316,7 @@ async function loadRecent() {
         );
       }).join("");
   } catch (e) {
-    listEl.innerHTML = '<p class="empty">Could not load recent reports. The testnet RPC may be unreachable, please try again.</p>';
+    listEl.innerHTML = '<p class="empty">Could not load recent reports. The BSC RPC may be unreachable, please try again.</p>';
   }
 }
 
