@@ -2,10 +2,14 @@
 
 **Hackathon:** Binance Agent ID Hackathon. **Deadline:** 9 Dec 2026, 16:00 WIB.
 **Target:** Innovation Award (Agent ID depth 30%, practicality 25%, completion 25%,
-innovation 20%). **Status:** Day 2 done 3 Dec 2026. Contract v0.2, 31/31 tests
-passing. BSC testnet deployed + source verified: registry
-`0x7d8145e34c67e0786CF657cc7574C27c67059f28` (see `docs/day2-report.md`).
-Frontend built, name decided: Janus. Mainnet deploy pending.
+innovation 20%). **Status:** Mainnet LIVE 6 Dec 2026 02:30 WIB. JanusRegistry
+`0xb3e200AD6F5d2Fd4ba0677DE29Db0ad73eCb7695` on BSC mainnet (tx
+`0xc1ff4b4bbfd2b964da604ea436fce3ff97fa2b2c0b8afc926ad72edf5e67f2e8`,
+3,091,247 gas, ~$0.07), deployed from Sumadi's Binance Web3 wallet; agentId()
+reads back the Agent ID registry, score 100, 0 reports. Testnet registry
+`0x7d8145e34c67e0786CF657cc7574C27c67059f28` (source verified, see
+`docs/day2-report.md`). Contract v0.2, 31/31 tests passing. Frontend built, name
+decided: Janus. BscScan source verification in progress; seed reports next.
 
 ## The problem
 
