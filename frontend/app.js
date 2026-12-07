@@ -193,7 +193,6 @@ function reportCardHtml(r) {
   const sev = Number(r.severity);
   const sevCls = sev === 3 ? "red" : sev === 2 ? "amber" : "grey";
   const date = new Date(Number(r.createdAt) * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  const canResolve = signerAddress && signerAddress.toLowerCase() === String(r.reporter).toLowerCase() && (status === 0 || status === 1);
   return (
     '<div class="report" data-report-id="' + id + '">' +
     '<div class="report-head">' +
@@ -207,20 +206,7 @@ function reportCardHtml(r) {
     (Number(r.status) === 2 && r.resolveEvidenceHash && r.resolveEvidenceHash !== "0x0000000000000000000000000000000000000000000000000000000000000000"
       ? '<div class="report-meta">Resolved. Resolution evidence: ' + esc(shortHash(String(r.resolveEvidenceHash))) + "</div>" : "") +
     handlesHtml(r.handles || {}) +
-    '<div class="report-actions">' +
-    '<button type="button" class="small" data-action="confirm" data-id="' + id + '">Confirm</button>' +
-    '<button type="button" class="small" data-action="dispute" data-id="' + id + '">Dispute</button>' +
-    (canResolve ? '<button type="button" class="small" data-action="resolve" data-id="' + id + '">Mark resolved</button>' : "") +
-    "</div>" +
-    '<div class="inline-form hidden" data-form="dispute" data-id="' + id + '">' +
-    '<input type="text" placeholder="Counter-evidence (tx hash or link)" autocomplete="off" spellcheck="false">' +
-    '<button type="button" class="small primary" data-submit="dispute" data-id="' + id + '">Submit dispute</button>' +
-    "</div>" +
-    '<div class="inline-form hidden" data-form="resolve" data-id="' + id + '">' +
-    '<input type="text" placeholder="Resolution evidence (e.g. refund tx hash)" autocomplete="off" spellcheck="false">' +
-    '<button type="button" class="small primary" data-submit="resolve" data-id="' + id + '">Submit resolution</button>' +
-    "</div>" +
-    '<div class="status" data-status-for="' + id + '"></div>' +
+    '<div class="report-meta">Confirm or dispute this report through your agent, see <a href="#agentsSection">For agents</a>.</div>' +
     "</div>"
   );
 }
@@ -362,91 +348,6 @@ function init() {
   });
 
   $("shareWarningBtn").addEventListener("click", shareWarning);
-
-  $("reportForm").addEventListener("submit", async function (ev) {
-    ev.preventDefault();
-    const statusEl = $("reportStatus");
-    const subject = $("reportSubject").value.trim();
-    const evidence = $("reportEvidence").value.trim();
-    if (!ethers.isAddress(subject)) { setStatus(statusEl, "Enter a valid subject wallet address.", "error"); return; }
-    if (!evidence) { setStatus(statusEl, "Add evidence (a transaction hash or a link).", "error"); return; }
-    const tx = await sendWrite(function () {
-      return registryWrite.report(
-        ethers.getAddress(subject),
-        Number($("reportCategory").value),
-        Number($("reportSeverity").value),
-        evidenceHashOf(evidence),
-        [$("handleX").value.trim(), $("handleTelegram").value.trim(), $("handleDiscord").value.trim(), $("handleWebsite").value.trim()]
-      );
-    }, statusEl, "Report filed.");
-    if (tx) {
-      $("reportForm").reset();
-      if (currentProfile && currentProfile.address.toLowerCase() === subject.toLowerCase()) {
-        renderProfile(currentProfile.address, currentProfile.displayName);
-      }
-      loadRecent();
-    }
-  });
-
-  $("vouchForm").addEventListener("submit", async function (ev) {
-    ev.preventDefault();
-    const statusEl = $("vouchStatus");
-    const subject = $("vouchSubject").value.trim();
-    const evidence = $("vouchEvidence").value.trim();
-    if (!ethers.isAddress(subject)) { setStatus(statusEl, "Enter a valid subject wallet address.", "error"); return; }
-    if (!evidence) { setStatus(statusEl, "Add evidence of a good interaction.", "error"); return; }
-    const tx = await sendWrite(function () {
-      return registryWrite.vouch(ethers.getAddress(subject), evidenceHashOf(evidence));
-    }, statusEl, "Vouch recorded.");
-    if (tx) {
-      $("vouchForm").reset();
-      loadRecent();
-    }
-  });
-
-  $("claimBtn").addEventListener("click", async function () {
-    const statusEl = $("claimStatus");
-    const tx = await sendWrite(function () {
-      return registryWrite.claimProfile();
-    }, statusEl, "Profile claimed.");
-    if (tx) loadRecent();
-  });
-
-  // Confirm / dispute / resolve buttons inside report cards (event delegation).
-  $("reportsList").addEventListener("click", async function (ev) {
-    const btn = ev.target.closest("button[data-action], button[data-submit]");
-    if (!btn) return;
-    const id = Number(btn.getAttribute("data-id"));
-    const card = btn.closest(".report");
-    if (btn.hasAttribute("data-action")) {
-      const action = btn.getAttribute("data-action");
-      if (action === "confirm") {
-        const statusEl = card.querySelector('[data-status-for="' + id + '"]');
-        const tx = await sendWrite(function () { return registryWrite.confirm(id); }, statusEl, "Confirmation recorded.");
-        if (tx && currentProfile) renderProfile(currentProfile.address, currentProfile.displayName);
-      } else {
-        const form = card.querySelector('[data-form="' + action + '"][data-id="' + id + '"]');
-        if (form) form.classList.toggle("hidden");
-      }
-      return;
-    }
-    if (btn.hasAttribute("data-submit")) {
-      const kind = btn.getAttribute("data-submit");
-      const form = card.querySelector('[data-form="' + kind + '"][data-id="' + id + '"]');
-      const input = form ? form.querySelector("input") : null;
-      const text = input ? input.value.trim() : "";
-      const statusEl = card.querySelector('[data-status-for="' + id + '"]');
-      if (!text) { setStatus(statusEl, "Add evidence first.", "error"); return; }
-      const hash = evidenceHashOf(text);
-      const tx = kind === "dispute"
-        ? await sendWrite(function () { return registryWrite.dispute(id, hash); }, statusEl, "Dispute recorded.")
-        : await sendWrite(function () { return registryWrite.resolve(id, hash); }, statusEl, "Report marked resolved.");
-      if (tx) {
-        if (currentProfile) renderProfile(currentProfile.address, currentProfile.displayName);
-        loadRecent();
-      }
-    }
-  });
 
   // Subject buttons in the recent feed load that profile.
   $("recentList").addEventListener("click", function (ev) {
