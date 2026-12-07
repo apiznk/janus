@@ -365,6 +365,14 @@ function init() {
       setStatus($("copyLinkStatus"), "Copy failed. Long-press the address bar to copy the link.", "error");
     }
   });
+  $("copyPromptBtn").addEventListener("click", async function () {
+    try {
+      await navigator.clipboard.writeText($("agentPrompt").innerText);
+      setStatus($("copyPromptStatus"), "Prompt copied.", "ok");
+    } catch (e) {
+      setStatus($("copyPromptStatus"), "Copy failed. Select the text manually.", "error");
+    }
+  });
   $("connectBtn").addEventListener("click", async function () {
     try {
       await connectWallet();
