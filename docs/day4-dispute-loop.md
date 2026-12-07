@@ -45,10 +45,10 @@ themselves all landed.
   demo video: wait for the read to settle before recording.
 - This test report (id 1) stays on testnet only. It is labeled TEST and its
   subject is a random address, so it can never be mistaken for a real
-  accusation. Mainnet seed reports will be filed separately by Sumadi from
+  accusation. Mainnet seed reports will be filed separately by apiz from
   izzyfizzy.ai.
 
-## Still open (needs Sumadi)
+## Still open (needs apiz)
 - GitHub Pages one click (repo Settings -> Pages -> main, / root).
 - Mainnet deploy (JanusRegistry) from his agent wallet + gas approval.
 - Write-path test from a real Binance Wallet on the live page.

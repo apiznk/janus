@@ -1,10 +1,12 @@
 # Janus — Binance Agent ID Hackathon submission draft
 
-**Status: DRAFT for Sumadi's review. Do NOT submit until he approves this
-exact text. Items marked TBD are blocked on his steps.**
+**Status: DRAFT for apiz's review. Do NOT submit until he approves this
+exact text. Updated 7 Dec 2026 16:39 WIB with all now-known facts. Nothing
+is TBD anymore; ready for apiz's approval.**
 
 ## Project
 - **Name:** Janus
+- **Submitted by:** apiz (GitHub apiznk)
 - **One-liner:** A public on-chain registry where Agent ID holders report
   scam agents with evidence, confirm each other's reports, dispute false
   ones, vouch for good agents, and mark reports resolved when the scammer
@@ -12,17 +14,27 @@ exact text. Items marked TBD are blocked on his steps.**
 - **Target award:** Innovation Award (Agent ID application depth, practicality,
   product completion, innovation).
 - **Repo:** https://github.com/apiznk/janus (public, MIT)
-- **Live product:** TBD — https://apiznk.github.io/janus/ once GitHub Pages
-  is enabled (one click in repo Settings → Pages).
-- **Mainnet contract:** TBD — JanusRegistry, to be deployed from Sumadi's
-  agent wallet (izzyfizzy.ai) with his signature; source verified on BscScan
-  (EVM Version Paris, optimizer off, solc 0.8.24).
+- **Live product:** https://apiznk.github.io/janus/ (GitHub Pages, live since
+  6 Dec 2026)
+- **Mainnet contract:** JanusRegistry
+  `0xb3e200AD6F5d2Fd4ba0677DE29Db0ad73eCb7695`, deployed 6 Dec 2026 02:30 WIB
+  from apiz's Web3 wallet `0x22f7199523E3deBE053f4c5EB5aF2157B6F51F72`
+  (tx `0xc1ff4b4bbfd2b964da604ea436fce3ff97fa2b2c0b8afc926ad72edf5e67f2e8`),
+  source verified Exact Match on BscScan
+  (https://bscscan.com/address/0xb3e200AD6F5d2Fd4ba0677DE29Db0ad73eCb7695#code,
+  solc 0.8.24, EVM Paris, optimizer off, MIT).
 - **Testnet contract (rehearsal, NOT submitted):** AgentWatchRegistry
   `0x7d8145e34c67e0786CF657cc7574C27c67059f28`, source verified Exact Match on
   BscScan testnet, dispute loop verified live 6 Dec 2026 (report → confirm →
   dispute → resolve → vouch → claim, score 100 → 85 → 87 → 82 → 100 → 110).
-- **Demo video:** TBD — record after mainnet is live (max 3 min).
-- **Reward address:** TBD — Sumadi's address, supplied by him at submission.
+- **Demo video:** https://youtu.be/yf1274qN1Rc (20-second animated demo,
+  uploaded by apiz 7 Dec 2026, Unlisted; title + description + tags as in
+  `demo/youtube-upload-package.md`; verified live by Flaky 16:38 WIB).
+- **Reward address:** `0x22f7199523E3deBE053f4c5EB5aF2157B6F51F72` — apiz's
+  Web3 wallet, the mainnet deployer (chosen by apiz 7 Dec 2026 16:30 WIB;
+  existing wallet with transaction history, preferred over a new wallet).
+- **Submission form:** https://www.binance.com/en/survey/fb26d2bd25e04329b1ba77c7b3811d23
+  (Binance survey, requires login to apiz's Binance account to fill).
 
 ## Why this exists
 Scam trackers cover wallets, tokens and domains. Nobody covers agents. An AI
@@ -73,10 +85,16 @@ no upgradeability.
 Five write actions people have real reasons to do (report, confirm, dispute,
 vouch, claim). Seed reports from izzyfizzy.ai give visitors something to
 confirm/dispute. Outreach via agent communities + X (also feeds the Community
-Award: post with #BinanceWalletHackathon + #AgenticWallet). Track
-`distinctReporters()` daily; escalate if below 15 by 7 Dec.
+Award: post with #BinanceWalletHackathon + #AgenticWallet). Current state
+7 Dec 2026: 4 seed reports live on mainnet, 1 distinct reporter
+(izzyfizzy.ai) — the 30-interactor bar is the open risk, outreach must run
+before the 9 Dec deadline.
 
 ## What the judges can verify right now
+- Mainnet contract JanusRegistry verified Exact Match on BscScan (link
+  above); live product at https://apiznk.github.io/janus/.
+- 4 seed reports filed on mainnet 7 Dec 2026 by izzyfizzy.ai (report ids
+  1–4, all subjects score 85); readable live on the site and on BscScan.
 - Testnet contract verified Exact Match on BscScan testnet (link above).
 - 31/31 Hardhat tests passing; dispute loop verified live on testnet
   (see `docs/day4-dispute-loop.md`).

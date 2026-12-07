@@ -75,14 +75,14 @@ resolves only an exact name the user was given; the profile is the agent's
 report record, not a wallet-discovery feature. Fallback if a reviewer reads the
 line strictly: drop the `name.ai` input, address-only lookup.
 
-## Check 4 — Sumadi's Agent ID: VERIFIED ON-CHAIN
+## Check 4 — apiz's Agent ID: VERIFIED ON-CHAIN
 
 `izzyfizzy.ai` exists as a minted Agent ID NFT. The tokenId derivation is
 `uint256(keccak256("izzyfizzy"))` — the label only, without the ".ai" suffix
 (the ".ai" derivation reverts with ERC721NonexistentToken). `ownerOf` returns
 `0xf514a29439da38386c4b5c91985ba18b2cb585c9` (via defibit BSC RPC).
 
-Note: that owner address is the on-chain holder; whether it is Sumadi's Binance
+Note: that owner address is the on-chain holder; whether it is apiz's Binance
 wallet is not independently confirmed here (he can confirm by checking his wallet
 address in the app). For the build, what matters is that `balanceOf` gating works
 against this registry, and the ID itself is real.

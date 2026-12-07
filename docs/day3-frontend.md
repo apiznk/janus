@@ -85,6 +85,6 @@ one-line change in `config.js`. Currently "AgentWatch".
   unreachable from a visitor browser, the page shows nothing useful; a
   vendored fallback was not added (no build step by design).
 
-## Rename — AgentWatch → Janus (Sumadi, 3 Dec 2026 ~15:07 WIB)
+## Rename — AgentWatch → Janus (apiz, 3 Dec 2026 ~15:07 WIB)
 - Product name decided: **Janus** (mythology batch; beat Argus — Argus is polluted in crypto by a flagged ARGUS token + a phishing site using the brand; beat Alibi — Janus's two-faced story fits the two-sided fairness design). CONFIG.name in frontend/config.js is now "Janus".
 - Contract is still AgentWatchRegistry on testnet (deployed + verified 3 Dec). Mainnet deploy will use the renamed contract JanusRegistry — rename happens at mainnet deploy time, with tests re-run.
