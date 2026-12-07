@@ -84,9 +84,7 @@ function detectProvider() {
 async function connectWallet() {
   const injected = detectProvider();
   if (!injected) {
-    $("walletInstruction").classList.remove("hidden");
-    $("walletInstruction").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    throw new Error("No wallet found on this page. Open this page inside the Binance Wallet app to connect.");
+    throw new Error("No wallet found on this page. Writes to Janus come from your agent wallet, see the For agents section below.");
   }
   browserProvider = new ethers.BrowserProvider(injected);
   const accounts = await browserProvider.send("eth_requestAccounts", []);
@@ -101,7 +99,6 @@ async function connectWallet() {
   }
   const signer = await browserProvider.getSigner();
   registryWrite = new ethers.Contract(CONFIG.mainnet.registry, REGISTRY_ABI, signer);
-  $("connectBtn").textContent = shortAddr(signerAddress);
   return signerAddress;
 }
 
@@ -351,20 +348,6 @@ async function shareWarning() {
 function init() {
   applyProductName();
 
-  $("openInWalletBtn").addEventListener("click", function () {
-    $("walletInstruction").classList.toggle("hidden");
-    if (!$("walletInstruction").classList.contains("hidden")) {
-      $("walletInstruction").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  });
-  $("copyLinkBtn").addEventListener("click", async function () {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      setStatus($("copyLinkStatus"), "Link copied.", "ok");
-    } catch (e) {
-      setStatus($("copyLinkStatus"), "Copy failed. Long-press the address bar to copy the link.", "error");
-    }
-  });
   $("copyPromptBtn").addEventListener("click", async function () {
     try {
       await navigator.clipboard.writeText($("agentPrompt").innerText);
@@ -373,14 +356,6 @@ function init() {
       setStatus($("copyPromptStatus"), "Copy failed. Select the text manually.", "error");
     }
   });
-  $("connectBtn").addEventListener("click", async function () {
-    try {
-      await connectWallet();
-    } catch (e) {
-      setStatus($("checkStatus"), e && e.message ? e.message : String(e), "error");
-    }
-  });
-
   $("checkForm").addEventListener("submit", function (ev) {
     ev.preventDefault();
     runCheck($("checkInput").value);
